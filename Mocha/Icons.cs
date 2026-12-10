@@ -55,6 +55,7 @@ public static class Icons
     public const string VISIBILITY = "visibility";
     public const string VISIBILITY_OFF = "visibility_off";
     public const string PROJECTS = "folder";
+    public const string WARNING = "warning";
 
 
     public static string GetHeartPtsIcon(int heartPts)

@@ -16,14 +16,16 @@ namespace Mocha;
 
 public class Mocha
 {
-    public static readonly string DATA_PATH = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+    public static readonly string DATA_PATH = Path.Combine(Directory.GetCurrentDirectory(), "data");
     public static readonly string DATABASE_PATH = Path.Combine(DATA_PATH, "database.nocturne");
     public static readonly string PERSISTENT_KEYS_PATH = Path.Combine(DATA_PATH, "keys");
+
+    public static bool IsDebug { get; private set; } = false;
 
     public static readonly ConfigLib<Config, ISynxElement> CONFIG = ConfigLib.For<Config, ISynxElement>()
         .Encoding(Config.CODEC, SynxTranscoder.INSTANCE)
         .Default(Config.DEFAULT)
-        .Location(ConfigLocation.DataFolder("config.synx"))
+        .Location(new ConfigLocation(DATA_PATH, "config.synx"))
         .Build();
 
     public static readonly NocturneDatabase NOCTURNE_DATABASE = new NocturneDatabase
@@ -35,6 +37,10 @@ public class Mocha
 
     public static void Main(string[] args)
     {
+#if DEBUG
+        IsDebug = true;
+#endif
+
         Directory.CreateDirectory(DATA_PATH);
         CONFIG.Load();
         NOCTURNE_DATABASE.Open();
@@ -65,23 +71,21 @@ public class Mocha
         app.UseForwardedHeaders(new ForwardedHeadersOptions
         {
             ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
-            KnownIPNetworks = {},
-            KnownProxies = {}
+            KnownIPNetworks = { },
+            KnownProxies = { }
         });
 
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/Error");
             app.UseHsts();
+            app.UseHttpsRedirection();
         }
 
-
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-        app.UseHttpsRedirection();
 
         app.UseAntiforgery();
         app.MapAuthEndpoints();
-        app.UseHttpsRedirection();
 
         app.UseAuthentication();
         app.UseAuthorization();
