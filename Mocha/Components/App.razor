@@ -27,7 +27,7 @@
     <HeadOutlet/>
 </head>
 
-<body class="dark">
+<body class="dark dev-border @(Mocha.IsDebug ? "dev-border" : "")">
 @if (Mocha.IsDebug)
 {
     <DevWarning/>
@@ -41,3 +41,9 @@
 
 
 </html>
+
+<style>
+    .dev-border {
+        border: 6px solid #cb3f4b;
+    }
+</style>

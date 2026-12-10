@@ -1,3 +1,4 @@
+@using System.Globalization
 @using global::Mocha.Models
 @using Synesthesia.Utils.Extensions
 
@@ -76,6 +77,9 @@
         energyLevel = TaskToEdit?.EnergyLevel;
 
         availableProjects = MochaProject.FindAllForUser(Context.User!);
+
+        var currentFilter = Context.PersistentProjectFilter;
+        if (currentFilter != null) setProject(currentFilter);
     }
 
     private async Task openDatePicker()
@@ -155,7 +159,7 @@
 
                 <button type="button" class="border on-surface round" @onclick="openDatePicker">
                     <Icon Type="calendar_clock"/>
-                    @(dueDate?.ToString("MMM d, yyyy") ?? "Due Date")
+                    @(dueDate?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Due Date")
                 </button>
                 <input type="date"
                        @ref="dateInputRef"
