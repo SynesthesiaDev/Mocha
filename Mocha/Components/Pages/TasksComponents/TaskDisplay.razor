@@ -177,6 +177,13 @@
                             <span>Move to Today</span>
                         </li>
                     }
+                    else
+                    {
+                        <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
+                            <i>@Icons.ARROW_FORWARD</i>
+                            <span>Move to Tomorrow</span>
+                        </li>
+                    }
 
                     <li @onclick="focus">
                         <i>@Icons.PLAY</i>
@@ -222,6 +229,11 @@
                                 <span>Move to Today</span>
                             </li>
                         }
+
+                        <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
+                            <i>@Icons.ARROW_FORWARD</i>
+                            <span>Tomorrow</span>
+                        </li>
 
                         <li @onclick="() => changeScheduleDate(null)">
                             <i>@Icons.REMOVE</i>
