@@ -15,7 +15,7 @@
     {
         if (Context.Loaded)
         {
-            projects = MochaProject.DB_COLLECTION.FindAllWhere(p => p.OwningUserId == Context.User!.Guid).ToList();
+            projects = MochaProject.DATABASE_COLLECTION.FindAllWhere(p => p.OwningUserId == Context.User!.Guid).ToList();
             projectToEdit = Context.RequestedProjectEdit;
             if (projectToEdit != null)
             {

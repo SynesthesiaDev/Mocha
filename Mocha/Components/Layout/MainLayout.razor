@@ -1,6 +1,8 @@
 ﻿@using global::Mocha.Extensions
 @using global::Mocha.Models
+@using global::Mocha.Util
 @using Microsoft.AspNetCore.Components.Authorization
+@using Serilog
 @inherits LayoutComponentBase
 @inject AuthenticationStateProvider authStateProvider
 @rendermode InteractiveServer
@@ -16,6 +18,7 @@
     private User? user;
     private Day? day;
     private DateOnly currentSelectedDate = DateTimeOffset.UtcNow.ToDateOnly();
+
 
     private void updateDay()
     {
@@ -38,7 +41,7 @@
         var persistentData = PersistentUserData.DATABASE_COLLECTION.FindOrNull(user.Guid);
         if(persistentData == null || persistentData.FilterProjectId == null) return;
 
-        var project = MochaProject.DB_COLLECTION.FindOrNull(persistentData.FilterProjectId.Value);
+        var project = MochaProject.DATABASE_COLLECTION.FindOrNull(persistentData.FilterProjectId.Value);
         context.SetPersistentProjectFilter(project);
     }
 
@@ -58,6 +61,12 @@
             navigationManager.NavigateTo("/logout?returnUrl=/login", forceLoad: true);
             return;
         }
+
+        Task.Run(() => RepeatingTaskProcessor.Run(user)).Then(() =>
+        {
+            context.NotifyChanged();
+            Log.Information("Updated repeating tasks");
+        });
 
         updateDay();
         updatePersistentProjectFilter();

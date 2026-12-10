@@ -1,3 +1,4 @@
+@using System.Globalization
 @using global::Mocha.Extensions
 @using global::Mocha.Models
 @using Synesthesia.Utils.Extensions
@@ -18,6 +19,7 @@
     public bool IsScheduledForRealToday => Task.ScheduledDate == DateTimeOffset.Now.ToDateOnly();
 
     private MochaProject? assignedProject;
+    private RepeatingTemplate? repeatingTemplate;
 
     [Inject]
     private IJSRuntime java8RuntimeEnvironment { get; set; } = null!;
@@ -33,8 +35,11 @@
             return;
         }
 
-        assignedProject = MochaProject.DB_COLLECTION.FindOrNull(Task.ProjectId.Value);
+        assignedProject = MochaProject.DATABASE_COLLECTION.FindOrNull(Task.ProjectId.Value);
         projectChipStyleString = assignedProject == null ? string.Empty : $"color: {assignedProject.ColorHex} !important; border-color: {assignedProject.ColorHex} !important";
+
+        if (Task.RepeatTemplateId != null)
+            repeatingTemplate = RepeatingTemplate.DATABASE_COLLECTION.FindOrNull(Task.RepeatTemplateId.Value);
     }
 
     private void delete()
@@ -83,7 +88,7 @@
         {
             changeScheduleDate(null);
         }
-        else if (DateOnly.TryParse(value, out var date))
+        else if (DateOnly.TryParse(value, CultureInfo.InvariantCulture, out var date))
         {
             changeScheduleDate(date);
         }
@@ -121,16 +126,11 @@
 
         <div>
 
-            @* <button class="chip round"> *@
-            @*     <Icon Type="@Icons.REPEAT"/> *@
-            @*     Repeats Every Day *@
-            @* </button> *@
-
             @if (Task.ScheduledDate != null && IsTaskDumpView)
             {
                 <button class="chip round primary">
                     <Icon Type="@Icons.CALENDAR_CHECK"/>
-                    @Task.ScheduledDate.Value.ToString("MMM d, yyyy")
+                    @Task.ScheduledDate.Value.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)
                 </button>
             }
 
@@ -142,11 +142,20 @@
                 </button>
             }
 
-            @if (Task.DueDate != null)
+
+            @if (repeatingTemplate != null)
             {
                 <button class="chip round on-surface-opacity-75">
+                    <Icon Type="@Icons.REPEAT"/>
+                    Repeats @repeatingTemplate.RepeatFrequency.GetDisplayNameAttribute()
+                </button>
+            }
+
+            @if (Task.DueDate != null)
+            {
+                <button class="chip round on-surface-opacity-75" style="border-color: #cb3f4b !important">
                     <Icon Type="@Icons.CALENDAR_DUE"/>
-                    @Task.DueDate.Value.ToString("MMM d, yyyy")
+                    @Task.DueDate.Value.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)
                 </button>
             }
 
@@ -177,6 +186,13 @@
                             <span>Move to Today</span>
                         </li>
                     }
+                    else
+                    {
+                        <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
+                            <i>@Icons.ARROW_FORWARD</i>
+                            <span>Move to Tomorrow</span>
+                        </li>
+                    }
 
                     <li @onclick="focus">
                         <i>@Icons.PLAY</i>
@@ -187,6 +203,12 @@
                     <i>@Icons.EDIT</i>
                     <span>Edit</span>
                 </li>
+
+                <li @onclick="() => changeScheduleDate(null)">
+                    <i>@Icons.REMOVE</i>
+                    <span>Unschedule</span>
+                </li>
+
                 <li @onclick="delete">
                     <i>@Icons.DELETE</i>
                     <span>Delete</span>
@@ -222,6 +244,11 @@
                                 <span>Move to Today</span>
                             </li>
                         }
+
+                        <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
+                            <i>@Icons.ARROW_FORWARD</i>
+                            <span>Tomorrow</span>
+                        </li>
 
                         <li @onclick="() => changeScheduleDate(null)">
                             <i>@Icons.REMOVE</i>

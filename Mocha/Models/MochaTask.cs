@@ -65,7 +65,6 @@ public record MochaTask(
         .Field(ExtraCodecs.TIME_SPAN_BINARY, c => c.ElapsedTime)
         .Build((id, owninguserid, title, description, projectid, scheduleddate, due, status, energy, createdat, repeat, privacySensitive, completedAt, elapsed) => new MochaTask(id, owninguserid, title, description.ToNullableClass(), projectid.ToNullableStruct(), scheduleddate.ToNullableStruct(), due.ToNullableStruct(), status, energy.ToNullableStruct(), createdat, repeat.ToNullableStruct(), privacySensitive, completedAt.ToNullableStruct(), elapsed));
 
-    // Added IsPrivacySensitive
     public static readonly NocturneCollection<Guid, MochaTask> DATABASE_COLLECTION = Mocha.NOCTURNE_DATABASE.For(
         collectionKey: "tasks",
         schemaVersion: 2,

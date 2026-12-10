@@ -15,7 +15,7 @@ public record MochaProject(Guid Id, Guid OwningUserId, string Name, string Color
         .Field(BinaryCodecs.STRING, c => c.ColorHex)
         .Build((id, owninguserid, name, colorhex) => new MochaProject(id, owninguserid, name, colorhex));
 
-    public static readonly NocturneCollection<Guid, MochaProject> DB_COLLECTION = Mocha.NOCTURNE_DATABASE.For(
+    public static readonly NocturneCollection<Guid, MochaProject> DATABASE_COLLECTION = Mocha.NOCTURNE_DATABASE.For(
         collectionKey: "projects",
         schemaVersion: 0,
         keySerializer: KeySerializers.GUID,
@@ -27,5 +27,5 @@ public record MochaProject(Guid Id, Guid OwningUserId, string Name, string Color
 
     public bool IsValidHexCode = ColorHex.StartsWith('#') && ColorHex.Length == 7;
 
-    public static List<MochaProject> FindAllForUser(User user) => [.. DB_COLLECTION.FindAllWhere(p => p.OwningUserId == user.Guid)];
+    public static List<MochaProject> FindAllForUser(User user) => [.. DATABASE_COLLECTION.FindAllWhere(p => p.OwningUserId == user.Guid)];
 }

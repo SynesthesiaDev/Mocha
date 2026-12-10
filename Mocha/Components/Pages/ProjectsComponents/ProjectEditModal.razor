@@ -34,7 +34,7 @@
         };
 
         var finalProject = Append.Invoke(editedTask);
-        MochaProject.DB_COLLECTION.Insert(finalProject.Id, finalProject);
+        MochaProject.DATABASE_COLLECTION.Insert(finalProject.Id, finalProject);
 
         Context.NotifyChanged();
         StateHasChanged();

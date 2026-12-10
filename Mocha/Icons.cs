@@ -49,6 +49,7 @@ public static class Icons
     public const string PLAY = "play_arrow";
     public const string DOTS = "more_horiz";
     public const string REPEAT = "repeat";
+    public const string REPEAT_EVENT = "event_repeat";
     public const string ENERGY = "bolt";
     public const string REMOVE = "remove";
     public const string UNDO = "undo";

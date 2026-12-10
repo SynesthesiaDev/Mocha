@@ -1,3 +1,4 @@
+@using System.Globalization
 @using global::Mocha.Models
 @using Synesthesia.Utils.Extensions
 
@@ -67,7 +68,7 @@
             taskDescription = TaskToEdit.Description ?? string.Empty;
             if (TaskToEdit.ProjectId != null)
             {
-                assignedProject = MochaProject.DB_COLLECTION.FindOrNull(TaskToEdit.ProjectId.Value);
+                assignedProject = MochaProject.DATABASE_COLLECTION.FindOrNull(TaskToEdit.ProjectId.Value);
                 projectChipStyleString = assignedProject == null ? string.Empty : $"color: {assignedProject.ColorHex} !important; border-color: {assignedProject.ColorHex} !important";
             }
         }
@@ -76,6 +77,9 @@
         energyLevel = TaskToEdit?.EnergyLevel;
 
         availableProjects = MochaProject.FindAllForUser(Context.User!);
+
+        var currentFilter = Context.PersistentProjectFilter;
+        if (currentFilter != null) setProject(currentFilter);
     }
 
     private async Task openDatePicker()
@@ -155,7 +159,7 @@
 
                 <button type="button" class="border on-surface round" @onclick="openDatePicker">
                     <Icon Type="calendar_clock"/>
-                    @(dueDate?.ToString("MMM d, yyyy") ?? "Due Date")
+                    @(dueDate?.ToString("MMM d, yyyy", CultureInfo.InvariantCulture) ?? "Due Date")
                 </button>
                 <input type="date"
                        @ref="dateInputRef"
@@ -202,7 +206,7 @@
 </dialog>
 
 <script>
-    //BeerCSS picker not workie, we have to write shitscript
+    //BeerCSS picker no workie, we have to write shitscript
 
     window.showDatePicker = (element) => {
         if (element && typeof element.showPicker === "function") {
