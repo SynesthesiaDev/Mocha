@@ -194,6 +194,12 @@
                     <i>@Icons.EDIT</i>
                     <span>Edit</span>
                 </li>
+
+                <li @onclick="() => changeScheduleDate(null)">
+                    <i>@Icons.REMOVE</i>
+                    <span>Unschedule</span>
+                </li>
+
                 <li @onclick="delete">
                     <i>@Icons.DELETE</i>
                     <span>Delete</span>
