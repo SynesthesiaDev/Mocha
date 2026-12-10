@@ -1,0 +1,304 @@
+@using global::Mocha.Components.Pages.TasksComponents
+@using global::Mocha.Models
+@using global::Mocha.Models.Repeating
+@using Synesthesia.Utils.Extensions
+
+@code {
+
+    [Parameter]
+    public required RepeatingTemplate? TemplateToEdit { get; set; }
+
+    [Parameter]
+    public required MochaContext Context { get; set; }
+
+    [Parameter]
+    public Action<RepeatingTemplate?>? Callback { get; set; }
+
+    private List<MochaProject> availableProjects = [];
+
+    private readonly bool active = true;
+
+    private string taskTitle = string.Empty;
+    private string taskDescription = string.Empty;
+    private EnergyLevel? energyLevel;
+    private bool privacy;
+    private MochaProject? assignedProject;
+    private RepeatFrequency repeatFrequency;
+    private RepeatDays repeatDays;
+    private int repeatIntervals = 1;
+
+    private string projectChipStyleString = string.Empty;
+
+    private void setEnergyLevel(EnergyLevel? level) => energyLevel = level;
+    private void setRepeatFrequency(RepeatFrequency freq) => repeatFrequency = freq;
+
+    private void createTemplate()
+    {
+        if (string.IsNullOrEmpty(taskTitle)) return;
+
+        var templateToEdit = TemplateToEdit ?? RepeatingTemplate.Empty(Context.User!);
+
+        var editedTemplate = templateToEdit with
+        {
+            Title = taskTitle,
+            Description = taskDescription,
+            EnergyLevel = energyLevel,
+            IsPrivacySensitive = privacy,
+            ProjectId = assignedProject?.Id,
+            RepeatDays = repeatDays,
+            RepeatFrequency = repeatFrequency,
+            RepeatInterval = repeatIntervals
+        };
+
+        RepeatingTemplate.DATABASE_COLLECTION.Insert(editedTemplate.Id, editedTemplate);
+
+        Context.NotifyChanged();
+        StateHasChanged();
+        Callback?.Invoke(editedTemplate);
+    }
+
+    protected override void OnInitialized()
+    {
+        if (TemplateToEdit != null)
+        {
+            taskTitle = TemplateToEdit.Title;
+            taskDescription = TemplateToEdit.Description ?? string.Empty;
+            privacy = TemplateToEdit!.IsPrivacySensitive;
+            repeatDays = TemplateToEdit.RepeatDays;
+            repeatFrequency = TemplateToEdit.RepeatFrequency;
+            repeatIntervals = TemplateToEdit.RepeatInterval;
+
+            if (TemplateToEdit.ProjectId != null)
+            {
+                assignedProject = MochaProject.DATABASE_COLLECTION.FindOrNull(TemplateToEdit.ProjectId.Value);
+                projectChipStyleString = assignedProject == null ? string.Empty : $"color: {assignedProject.ColorHex} !important; border-color: {assignedProject.ColorHex} !important";
+            }
+        }
+
+        energyLevel = TemplateToEdit?.EnergyLevel;
+        availableProjects = MochaProject.FindAllForUser(Context.User!);
+
+        var currentFilter = Context.PersistentProjectFilter;
+        if (currentFilter != null) setProject(currentFilter);
+    }
+
+    private void setPrivacy(bool state)
+    {
+        if (!Context.Loaded) return;
+        privacy = state;
+    }
+
+    private void setProject(MochaProject? project)
+    {
+        if (!Context.Loaded) return;
+        assignedProject = project;
+        projectChipStyleString = project == null ? string.Empty : $"color: {project.ColorHex} !important; border-color: {project.ColorHex} !important";
+        StateHasChanged();
+        Context.NotifyChanged();
+    }
+
+    private void setRepeatDays(RepeatDays flag, bool add)
+    {
+        repeatDays = add
+            ? repeatDays | flag
+            : repeatDays & ~flag;
+    }
+
+}
+
+<dialog id="task-modal" class="modal surface-container-high @(active ? "active" : "")">
+    <div class="modal-content">
+
+        <TitleInput @bind-Value="taskTitle"/>
+        <TaskDescriptionInput @bind-Value="taskDescription"/>
+
+        @if (repeatFrequency == RepeatFrequency.Weekly)
+        {
+            <fieldset>
+                <legend>Weekly Repeat Frequency</legend>
+                <nav class="vertical">
+                    @foreach (var day in EnumExtensions.GetEntries<RepeatDays>().Where(d => d != RepeatDays.None))
+                    {
+                        <label class="checkbox">
+                            <input type="checkbox"
+                                   @onchange="e => setRepeatDays(day, (bool)(e.Value ?? false))" checked="@repeatDays.HasFlag(day)"/>
+                            <span>@day.GetDisplayNameAttribute()</span>
+                        </label>
+                    }
+                </nav>
+            </fieldset>
+            <br>
+        }
+
+        <br>
+        <div class="modal-footer">
+
+            <div class="meta-buttons">
+
+                <div>
+                    <button class="border on-surface round" style="@projectChipStyleString">
+                        <Icon Type="@Icons.PROJECTS"/>
+                        @(assignedProject?.Name ?? "Project")
+                    </button>
+                    <menu>
+                        @foreach (var project in availableProjects)
+                        {
+                            <li style="color: @project.ColorHex" @onclick="() => setProject(project)">@project.Name</li>
+                        }
+                        <li>
+                            <hr>
+                            <hr>
+                        </li>
+                        <li @onclick="() => setProject(null)">Reset</li>
+                    </menu>
+                </div>
+
+                <!-- Energy -->
+                <div>
+                    <button class="border on-surface round">
+                        <Icon Type="@Icons.ENERGY"/>
+                        @(energyLevel?.GetDisplayNameAttribute() ?? "Energy Level")
+                    </button>
+                    <menu>
+                        @foreach (var level in EnumExtensions.GetEntries<EnergyLevel>())
+                        {
+                            <li @onclick="() => setEnergyLevel(level)">@level.GetDisplayNameAttribute()</li>
+                        }
+                        <li>
+                            <hr>
+                            <hr>
+                        </li>
+                        <li @onclick="() => setEnergyLevel(null)">Reset</li>
+                    </menu>
+                </div>
+
+                <!-- RepeatFrequency -->
+                <div>
+                    <button class="border on-surface round">
+                        <Icon Type="@Icons.REPEAT"/>
+                        @(repeatFrequency.GetDisplayNameAttribute())
+                    </button>
+                    <menu>
+                        @foreach (var frequency in EnumExtensions.GetEntries<RepeatFrequency>())
+                        {
+                            <li @onclick="() => setRepeatFrequency(frequency)">@frequency.GetDisplayNameAttribute()</li>
+                        }
+                    </menu>
+                </div>
+
+                <!-- RepeatDays -->
+                @* <div> *@
+                @*     <button class="border on-surface round"> *@
+                @*         <Icon Type="@Icons.REPEAT_EVENT"/> *@
+                @*         @(repeatDays.GetDisplayNameAttribute()) *@
+                @*     </button> *@
+                @*     <menu> *@
+                @*         @foreach (var days in EnumExtensions.GetEntries<RepeatDays>()) *@
+                @*         { *@
+                @*             <li @onclick="() => setRepeatDays(days)">@days.GetDisplayNameAttribute()</li> *@
+                @*         } *@
+                @*     </menu> *@
+                @* </div> *@
+
+                @if (!privacy)
+                {
+                    <button class="border on-surface round" @onclick="() => setPrivacy(true)">
+
+                        <Icon Type="@Icons.VISIBILITY"/>
+                        <span>Visible</span>
+                    </button>
+                }
+                else
+                {
+                    <button class="border on-surface round" @onclick="() => setPrivacy(false)">
+                        <Icon Type="@Icons.VISIBILITY_OFF"/>
+                        <span>Private</span>
+                    </button>
+                }
+
+            </div>
+
+            @if (TemplateToEdit != null)
+            {
+                <button class="round" @onclick="createTemplate">
+                    <Icon Type="@Icons.EDIT"/>
+                    Edit Template
+                </button>
+            }
+            else
+            {
+                <button class="round" @onclick="createTemplate">
+                    <Icon Type="@Icons.ADD"/>
+                    Create Template
+                </button>
+            }
+        </div>
+    </div>
+</dialog>
+
+<style>
+
+    dialog.modal {
+        overflow: visible !important;
+    }
+
+    dialog.modal .modal-content {
+        overflow: visible !important;
+    }
+
+    dialog.modal {
+        border-radius: 20px;
+        width: min(750px, 90vw);
+    }
+
+    .modal-input {
+        background: #4F4441 !important;
+    }
+
+    .input-border {
+        border-color: color-mix(in srgb, var(--on-surface) 25%, transparent) !important;
+    }
+
+    .modal-input::placeholder, .modal-textarea::placeholder {
+        color: #8A8080;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .meta-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .meta-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        font-size: 14px;
+        border-color: #5A5050;
+        color: #D0D0D0;
+    }
+
+    .meta-btn:hover {
+        background-color: #3B3333;
+    }
+
+    .create-btn {
+        background-color: #B6E87E;
+        color: #1C1C1C;
+        font-weight: 600;
+        padding: 10px 28px;
+    }
+
+    .create-btn:hover {
+        background-color: #A3D666;
+    }
+</style>

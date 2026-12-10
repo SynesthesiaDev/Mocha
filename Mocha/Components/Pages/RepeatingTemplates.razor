@@ -1,0 +1,58 @@
+@page "/repeating"
+@rendermode InteractiveServer
+@using global::Mocha.Components.Pages.RepeatingComponents
+@using global::Mocha.Models
+@using global::Mocha.Util
+@inherits HasContext
+
+@code {
+
+    private List<RepeatingTemplate> templates = [];
+    private RepeatingTemplate? templateToEdit = null;
+
+    protected override void OnContextChanged()
+    {
+        if (Context.Loaded)
+        {
+            templates = [.. RepeatingTemplate.DATABASE_COLLECTION.FindAllWhere(p => p.OwningUserId == Context.User!.Guid)];
+            templateToEdit = Context.RequestedTemplateEdit;
+            if (templateToEdit != null)
+            {
+                modalOpen = true;
+            }
+        }
+    }
+
+    private bool modalOpen;
+
+    private void close()
+    {
+        Context.RequestTemplateEdit(null);
+        modalOpen = false;
+        RepeatingTaskProcessor.Run(Context.User!);
+    }
+
+}
+
+<div class="overlay @(modalOpen ? "active" : "")" @onclick="close"></div>
+
+<div class="row">
+    <div class="max">
+        <h5>Repeating Templates</h5>
+    </div>
+    <button @onclick="() => modalOpen = true">
+        <Icon Type="@Icons.ADD"/>
+        Create
+    </button>
+</div>
+<br>
+
+@if (modalOpen)
+{
+    <RepeatingEditModal Context="Context" TemplateToEdit="templateToEdit" Callback="_ => close()"/>
+}
+
+@foreach (var template in templates)
+{
+    <TemplateDisplay Context="Context" Template="template"/>
+}

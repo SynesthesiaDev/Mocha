@@ -14,6 +14,7 @@ public class MochaContext
     public MochaProject? PersistentProjectFilter { get; private set; }
     public MochaTask? RequestedTaskEdit { get; private set; }
     public MochaProject? RequestedProjectEdit { get; private set; }
+    public RepeatingTemplate? RequestedTemplateEdit { get; private set; }
 
     public Day.FocusedTask? FocusedTask { get; private set; }
 
@@ -74,6 +75,12 @@ public class MochaContext
     public void RequestProjectEdit(MochaProject? task)
     {
         RequestedProjectEdit = task;
+        NotifyChanged();
+    }
+
+    public void RequestTemplateEdit(RepeatingTemplate? template)
+    {
+        RequestedTemplateEdit = template;
         NotifyChanged();
     }
 

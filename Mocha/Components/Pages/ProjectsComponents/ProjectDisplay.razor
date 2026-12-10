@@ -10,7 +10,7 @@
 
     private void delete()
     {
-        MochaProject.DB_COLLECTION.Delete(Project.Id);
+        MochaProject.DATABASE_COLLECTION.Delete(Project.Id);
         Context.NotifyChanged();
     }
 

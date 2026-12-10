@@ -68,7 +68,7 @@
             taskDescription = TaskToEdit.Description ?? string.Empty;
             if (TaskToEdit.ProjectId != null)
             {
-                assignedProject = MochaProject.DB_COLLECTION.FindOrNull(TaskToEdit.ProjectId.Value);
+                assignedProject = MochaProject.DATABASE_COLLECTION.FindOrNull(TaskToEdit.ProjectId.Value);
                 projectChipStyleString = assignedProject == null ? string.Empty : $"color: {assignedProject.ColorHex} !important; border-color: {assignedProject.ColorHex} !important";
             }
         }
@@ -206,7 +206,7 @@
 </dialog>
 
 <script>
-    //BeerCSS picker not workie, we have to write shitscript
+    //BeerCSS picker no workie, we have to write shitscript
 
     window.showDatePicker = (element) => {
         if (element && typeof element.showPicker === "function") {
