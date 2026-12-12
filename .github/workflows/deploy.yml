@@ -1,8 +1,9 @@
 name: Build and Push to GHCR
 
 on:
-    release:
-        types: [published]
+    push:
+        branches:
+            - "deploy"
 
 env:
     REGISTRY: ghcr.io
