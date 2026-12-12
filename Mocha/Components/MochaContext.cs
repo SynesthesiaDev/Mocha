@@ -15,7 +15,6 @@ public class MochaContext
     public MochaTask? RequestedTaskEdit { get; private set; }
     public MochaProject? RequestedProjectEdit { get; private set; }
     public RepeatingTemplate? RequestedTemplateEdit { get; private set; }
-
     public Day.FocusedTask? FocusedTask { get; private set; }
 
     private readonly EventDispatcher<MochaContext> backingEventDispatcher = new EventDispatcher<MochaContext>();
