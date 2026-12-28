@@ -2,7 +2,6 @@
 // See the LICENCE file in the repository root for full licence text.
 
 using Codon.Codec;
-using Mocha.Util;
 
 namespace Mocha.Models.API.Messages;
 
@@ -12,9 +11,9 @@ public record RegisterMobileSessionResponse(string BearerToken, DateTimeOffset B
     public static readonly Codec<RegisterMobileSessionResponse> CODEC = StructCodec
         .For<RegisterMobileSessionResponse>()
         .Field("BearerToken", Codecs.STRING, c => c.BearerToken)
-        .Field("BearerExpiration", ExtraCodecs.DATE_TIME_OFFSET, c => c.BearerExpiration)
+        .Field("BearerExpiration", Codecs.DATE_TIME_OFFSET, c => c.BearerExpiration)
         .Field("SessionId", Codecs.GUID, c => c.SessionId)
-        .Field("UserInfo", Models.UserInfo.CODEC, c => c.UserInfo)
+        .Field("UserInfo", UserInfo.CODEC, c => c.UserInfo)
         .Build((bearertoken, bearerexpiration, sessionid, user) => new RegisterMobileSessionResponse(bearertoken, bearerexpiration, sessionid, user));
 
 

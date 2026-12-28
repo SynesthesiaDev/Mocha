@@ -29,11 +29,11 @@ public record Day(
     public static readonly IBinaryCodec<Day> BINARY_CODEC = BinaryCodecs.For<Day>()
         .Field(BinaryCodecs.GUID, c => c.User)
         .Field(BinaryCodecs.LONG, c => c.OwnerDiscordId)
-        .Field(ExtraCodecs.DATE_ONLY_BINARY, c => c.Date)
+        .Field(BinaryCodecs.DATE_ONLY, c => c.Date)
         .Field(HealthStatisticsReport.BINARY_CODEC, c => c.LatestHealthStatistics)
         .Field(FocusedTask.BINARY_CODEC.Optional(), c => Optional.Of<FocusedTask>(c.CurrentlyFocusedTask))
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.Sunrise)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.Sunset)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.Sunrise)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.Sunset)
         .Build((user, ownerdiscordid, date, latesthealthstatistics, currentlyfocusedtask, sunrise, sunset) => new Day(user, ownerdiscordid, date, latesthealthstatistics, sunrise, sunset, currentlyfocusedtask.ToNullableClass()));
 
     public static readonly NocturneCollection<DateOnly, Day> DATABASE_COLLECTION = Mocha.NOCTURNE_DATABASE.For(
@@ -50,8 +50,8 @@ public record Day(
 
         public static readonly IBinaryCodec<FocusedTask> BINARY_CODEC = BinaryCodecs.For<FocusedTask>()
             .Field(BinaryCodecs.GUID, c => c.TaskId)
-            .Field(ExtraCodecs.TIME_SPAN_BINARY, c => c.TotalElapsed)
-            .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY.Optional(), c => Optional.Of<DateTimeOffset>(c.LastStartAt))
+            .Field(BinaryCodecs.TIME_SPAN, c => c.TotalElapsed)
+            .Field(BinaryCodecs.DATE_TIME_OFFSET.Optional(), c => Optional.Of<DateTimeOffset>(c.LastStartAt))
             .Field(BinaryCodecs.BOOLEAN, c => c.Paused)
             .Build((taskid, totalelapsed, laststartat, paused) => new FocusedTask(taskid, totalelapsed, laststartat.ToNullableStruct(), paused));
     }
@@ -63,11 +63,15 @@ public record Day(
 
     public static Day GetOrCreate(DateOnly day, User user)
     {
-        return DATABASE_COLLECTION.FindOrAdd(day, date =>
+        var dbDay = DATABASE_COLLECTION.FindFirstOrNull(d => d.User == user.Guid && d.Date == day);
+        if (dbDay == null)
         {
             var config = Mocha.CONFIG.Current.WeatherConfig;
-            var solar = MochaUtils.GetSolarTimes(config.Latitude, config.Longitude, date.ToDateTime(TimeOnly.MinValue));
-            return new Day(user.Guid, user.DiscordId, date, HealthStatisticsReport.DEFAULT, solar.Item1, solar.Item2, null);
-        });
+            var solar = MochaUtils.GetSolarTimes(config.Latitude, config.Longitude, day.ToDateTime(TimeOnly.MinValue));
+            dbDay = new Day(user.Guid, user.DiscordId, day, HealthStatisticsReport.DEFAULT, solar.Item1, solar.Item2, null);
+            DATABASE_COLLECTION.Insert(day, dbDay);
+        }
+
+        return dbDay;
     }
 }

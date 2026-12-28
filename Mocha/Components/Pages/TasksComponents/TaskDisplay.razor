@@ -56,6 +56,11 @@
     private void changeStatus(MochaTaskStatus status)
     {
         var task = Task with { Status = status };
+        if (status == MochaTaskStatus.Done)
+        {
+            task = task with { CompletedAt = DateTimeOffset.Now };
+        }
+
         MochaTask.DATABASE_COLLECTION.Insert(task.Id, task);
 
         if (status == MochaTaskStatus.Done)
@@ -186,13 +191,6 @@
                             <span>Move to Today</span>
                         </li>
                     }
-                    else
-                    {
-                        <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
-                            <i>@Icons.ARROW_FORWARD</i>
-                            <span>Move to Tomorrow</span>
-                        </li>
-                    }
 
                     <li @onclick="focus">
                         <i>@Icons.PLAY</i>
@@ -208,6 +206,15 @@
                     <i>@Icons.REMOVE</i>
                     <span>Unschedule</span>
                 </li>
+
+                @if (!IsTaskDumpView && IsScheduledForRealToday)
+                {
+                    <li @onclick="() => changeScheduleDate(DateTimeOffset.Now.AddDays(1).ToDateOnly())">
+                        <i>@Icons.ARROW_FORWARD</i>
+                        <span>Move to Tomorrow</span>
+                    </li>
+                }
+
 
                 <li @onclick="delete">
                     <i>@Icons.DELETE</i>

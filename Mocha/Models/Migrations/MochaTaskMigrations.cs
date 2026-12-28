@@ -5,7 +5,6 @@ using Codon.Binary;
 using Codon.Codec;
 using Codon.Optionals;
 using DotNetty.Buffers;
-using Mocha.Util;
 
 namespace Mocha.Models.Migrations;
 
@@ -80,11 +79,11 @@ public static class MochaTaskMigrations
             .Field(BinaryCodecs.STRING, c => c.Title)
             .Field(BinaryCodecs.STRING.Optional(), c => Optional.Of<string>(c.Description))
             .Field(BinaryCodecs.GUID.Optional(), c => c.ProjectId.ToOptional())
-            .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
-            .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
+            .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
+            .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
             .Field(BinaryCodecs.BOOLEAN, c => c.Finished)
             .Field(BinaryCodecs.Enum<EnergyLevel>().Optional(), c => Optional.Of<EnergyLevel>(c.EnergyLevel))
-            .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.CreatedAt)
+            .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.CreatedAt)
             .Field(BinaryCodecs.GUID.Optional(), c => Optional.Of<Guid>(c.RepeatTemplateId))
             .Build((id, owninguserid, title, description, projectid, scheduleddate, due, finished, energy, createdat, repeat) => new MochaTaskV0(id, owninguserid, title, description.ToNullableClass(), projectid.ToNullableStruct(), scheduleddate.ToNullableStruct(), due.ToNullableStruct(), finished, energy.ToNullableStruct(), createdat, repeat.ToNullableStruct()));
     }
@@ -112,14 +111,14 @@ public static class MochaTaskMigrations
             .Field(BinaryCodecs.STRING, c => c.Title)
             .Field(BinaryCodecs.STRING.Optional(), c => Optional.Of<string>(c.Description))
             .Field(BinaryCodecs.GUID.Optional(), c => c.ProjectId.ToOptional())
-            .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
-            .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
+            .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
+            .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
             .Field(BinaryCodecs.Enum<MochaTaskStatus>(), c => c.Status)
             .Field(BinaryCodecs.Enum<EnergyLevel>().Optional(), c => Optional.Of<EnergyLevel>(c.EnergyLevel))
-            .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.CreatedAt)
+            .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.CreatedAt)
             .Field(BinaryCodecs.GUID.Optional(), c => Optional.Of<Guid>(c.RepeatTemplateId))
             .Field(BinaryCodecs.BOOLEAN, c => c.IsPrivacySensitive)
-            .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY.Optional(), c => Optional.Of<DateTimeOffset>(c.CompletedAt))
+            .Field(BinaryCodecs.DATE_TIME_OFFSET.Optional(), c => Optional.Of<DateTimeOffset>(c.CompletedAt))
             .Build((id, owninguserid, title, description, projectid, scheduleddate, due, status, energy, createdat, repeat, privacySensitive, completedAt) => new MochaTaskV1(id, owninguserid, title, description.ToNullableClass(), projectid.ToNullableStruct(), scheduleddate.ToNullableStruct(), due.ToNullableStruct(), status, energy.ToNullableStruct(), createdat, repeat.ToNullableStruct(), privacySensitive, completedAt.ToNullableStruct()));
     }
 }

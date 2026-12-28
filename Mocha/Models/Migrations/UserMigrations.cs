@@ -3,7 +3,6 @@
 
 using Codon.Binary;
 using DotNetty.Buffers;
-using Mocha.Util;
 
 namespace Mocha.Models.Migrations;
 
@@ -38,7 +37,7 @@ public static class UserMigrations
             .Field(BinaryCodecs.STRING, c => c.DisplayName)
             .Field(BinaryCodecs.STRING, c => c.ProfileImageUrl)
             .Field(BinaryCodecs.BOOLEAN, c => c.IsAdmin)
-            .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.LastLogin)
+            .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.LastLogin)
             .Field(SettingsV0.BINARY_CODEC.Default(SettingsV0.Default), c => c.SettingsV0)
             .Build((guid, discordid, username, displayname, profileimageurl, isadmin, lastlogin, settings) => new UserV0(guid, discordid, username, displayname, profileimageurl, isadmin, lastlogin, settings));
     }
