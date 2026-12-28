@@ -5,7 +5,6 @@ using Codon.Binary;
 using Codon.Codec;
 using Codon.Optionals;
 using Mocha.Models.Migrations;
-using Mocha.Util;
 using Nocturne.Database.API;
 using Nocturne.Database.Migrations;
 
@@ -54,15 +53,15 @@ public record MochaTask(
         .Field(BinaryCodecs.STRING, c => c.Title)
         .Field(BinaryCodecs.STRING.Optional(), c => Optional.Of<string>(c.Description))
         .Field(BinaryCodecs.GUID.Optional(), c => c.ProjectId.ToOptional())
-        .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
-        .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
+        .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.ScheduledDate))
+        .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.DueDate))
         .Field(BinaryCodecs.Enum<MochaTaskStatus>(), c => c.Status)
         .Field(BinaryCodecs.Enum<EnergyLevel>().Optional(), c => Optional.Of<EnergyLevel>(c.EnergyLevel))
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.CreatedAt)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.CreatedAt)
         .Field(BinaryCodecs.GUID.Optional(), c => Optional.Of<Guid>(c.RepeatTemplateId))
         .Field(BinaryCodecs.BOOLEAN, c => c.IsPrivacySensitive)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY.Optional(), c => Optional.Of<DateTimeOffset>(c.CompletedAt))
-        .Field(ExtraCodecs.TIME_SPAN_BINARY, c => c.ElapsedTime)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET.Optional(), c => Optional.Of<DateTimeOffset>(c.CompletedAt))
+        .Field(BinaryCodecs.TIME_SPAN, c => c.ElapsedTime)
         .Build((id, owninguserid, title, description, projectid, scheduleddate, due, status, energy, createdat, repeat, privacySensitive, completedAt, elapsed) => new MochaTask(id, owninguserid, title, description.ToNullableClass(), projectid.ToNullableStruct(), scheduleddate.ToNullableStruct(), due.ToNullableStruct(), status, energy.ToNullableStruct(), createdat, repeat.ToNullableStruct(), privacySensitive, completedAt.ToNullableStruct(), elapsed));
 
     public static readonly NocturneCollection<Guid, MochaTask> DATABASE_COLLECTION = Mocha.NOCTURNE_DATABASE.For(

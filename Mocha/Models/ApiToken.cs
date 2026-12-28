@@ -4,7 +4,6 @@
 using System.Security.Cryptography;
 using Codon.Binary;
 using Codon.Codec;
-using Mocha.Util;
 using Nocturne.Database.API;
 
 namespace Mocha.Models;
@@ -23,7 +22,7 @@ public record ApiToken(string Hash, DateTimeOffset Expiration, List<ApiToken.Sco
 
     public static readonly IBinaryCodec<ApiToken> BINARY_CODEC = BinaryCodecs.For<ApiToken>()
         .Field(BinaryCodecs.STRING, c => c.Hash)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.Expiration)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.Expiration)
         .Field(BinaryCodecs.Enum<Scope>().List(), c => c.Scopes)
         .Field(BinaryCodecs.GUID, c => c.OwningUser)
         .Build((token, expiration, scopes, owninguser) => new ApiToken(token, expiration, scopes, owninguser));
@@ -31,7 +30,7 @@ public record ApiToken(string Hash, DateTimeOffset Expiration, List<ApiToken.Sco
     public static readonly Codec<ApiToken> CODEC = StructCodec
         .For<ApiToken>()
         .Field("Hash", Codecs.STRING, c => c.Hash)
-        .Field("Expiration", ExtraCodecs.DATE_TIME_OFFSET, c => c.Expiration)
+        .Field("Expiration", Codecs.DATE_TIME_OFFSET, c => c.Expiration)
         .Field("Scopes", Codecs.Enum<Scope>().List(), c => c.Scopes)
         .Field("OwningUser", Codecs.GUID, c => c.OwningUser)
         .Build((hash, expiration, scopes, owninguser) => new ApiToken(hash, expiration, scopes, owninguser));

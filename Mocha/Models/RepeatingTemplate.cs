@@ -5,7 +5,6 @@ using Codon.Binary;
 using Codon.Optionals;
 using Mocha.Extensions;
 using Mocha.Models.Repeating;
-using Mocha.Util;
 using Nocturne.Database.API;
 using Nocturne.Database.Migrations;
 
@@ -42,10 +41,10 @@ public record RepeatingTemplate(
         .Field(BinaryCodecs.Flags<RepeatDays>(), c => c.RepeatDays)
         .Field(BinaryCodecs.INT, c => c.RepeatInterval)
         .Field(BinaryCodecs.INT.Optional(), c => Optional.Of<int>(c.DayOfMonth))
-        .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.LastGeneratedDate))
+        .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.LastGeneratedDate))
         .Field(BinaryCodecs.BOOLEAN, c => c.IsPaused)
-        .Field(ExtraCodecs.DATE_ONLY_BINARY, c => c.StartDate)
-        .Field(ExtraCodecs.DATE_ONLY_BINARY.Optional(), c => Optional.Of<DateOnly>(c.EndDate))
+        .Field(BinaryCodecs.DATE_ONLY, c => c.StartDate)
+        .Field(BinaryCodecs.DATE_ONLY.Optional(), c => Optional.Of<DateOnly>(c.EndDate))
         .Build((id, owninguserid, title, description, projectid, energylevel, isprivacysensitive, repeatfrequency, repeatdays, repeatinterval, dayofmonth, lastgenerateddate, ispaused, startdate, enddate) => new RepeatingTemplate(id, owninguserid, title, description.ToNullableClass(), projectid.ToNullableStruct(), energylevel.ToNullableStruct(), isprivacysensitive, repeatfrequency, repeatdays, repeatinterval, dayofmonth.ToNullableStruct(), lastgenerateddate.ToNullableStruct(), ispaused, startdate, enddate.ToNullableStruct()));
 
     public static readonly NocturneCollection<Guid, RepeatingTemplate> DATABASE_COLLECTION = Mocha.NOCTURNE_DATABASE.For(

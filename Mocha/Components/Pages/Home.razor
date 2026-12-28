@@ -1,6 +1,8 @@
 ﻿@page "/"
+@using System.Globalization
 @using global::Mocha.Components.Pages.HomeComponents
 @using global::Mocha.Components.TaskComponents
+@using global::Mocha.Extensions
 @using global::Mocha.Models
 @rendermode InteractiveServer
 @inherits HasContext
@@ -15,7 +17,7 @@
     public static string GetDayWithOrdinal(DateOnly date)
     {
         int day = date.Day;
-        string suffix = (day % 100) is 11 or 12 or 13
+        string suffix = day % 100 is 11 or 12 or 13
             ? "th"
             : (day % 10) switch
             {
@@ -39,10 +41,14 @@
 <h1>
     @if (Context.Loaded)
     {
-        @Context.Day!.Date.ToString("dddd")<br/>
+        @Context.Day!.Date.ToString("dddd", CultureInfo.InvariantCulture)<br/>
         @GetDayWithOrdinal(Context.Day.Date)
 
         <CurrentlyFocusingComponent/>
+        @if (Context.Day!.Date == DateTimeOffset.Now.ToDateOnly() && Context.Day.Date.DayOfWeek is DayOfWeek.Monday or DayOfWeek.Tuesday)
+        {
+            <WeeklyRecapCard Context="Context"/>
+        }
     }
 
 </h1>

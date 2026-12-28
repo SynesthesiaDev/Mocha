@@ -47,10 +47,11 @@ public record HealthStatisticsReport(
         .Field(BinaryCodecs.INT, c => c.MoveMinutes)
         .Field(BinaryCodecs.INT, c => c.BpmAverage)
         .Field(BinaryCodecs.INT, c => c.SpO2Average)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.SleepStart)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.SleepEnd)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.ReportedTime)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.SleepStart)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.SleepEnd)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.ReportedTime)
         .Build((steps, distancewalkedkm, caloriesburned, cardiopoints, moveminutes, bpmaverage, spo2average, sleepstart, sleepend, reportedtime) => new HealthStatisticsReport(steps, distancewalkedkm, caloriesburned, cardiopoints, moveminutes, bpmaverage, spo2average, sleepstart, sleepend, reportedtime));
+
 
     public static readonly Codec<HealthStatisticsReport> CODEC = StructCodec
         .For<HealthStatisticsReport>()
@@ -61,11 +62,10 @@ public record HealthStatisticsReport(
         .Field("MoveMinutes", Codecs.INT, c => c.MoveMinutes)
         .Field("BpmAverage", Codecs.INT, c => c.BpmAverage)
         .Field("SpO2Average", Codecs.INT, c => c.SpO2Average)
-        .Field("SleepStart", ExtraCodecs.DATE_TIME_OFFSET, c => c.SleepStart)
-        .Field("SleepEnd", ExtraCodecs.DATE_TIME_OFFSET, c => c.SleepEnd)
-        .Field("ReportedTime", ExtraCodecs.DATE_TIME_OFFSET, c => c.ReportedTime)
+        .Field("SleepStart", Codecs.DATE_TIME_OFFSET, c => c.SleepStart)
+        .Field("SleepEnd", Codecs.DATE_TIME_OFFSET, c => c.SleepEnd)
+        .Field("ReportedTime", Codecs.DATE_TIME_OFFSET, c => c.ReportedTime)
         .Build((steps, distancewalkedkm, caloriesburned, cardiopoints, moveminutes, bpmaverage, spo2average, sleepstart, sleepend, reportedtime) => new HealthStatisticsReport(steps, distancewalkedkm, caloriesburned, cardiopoints, moveminutes, bpmaverage, spo2average, sleepstart, sleepend, reportedtime));
-
 
     public readonly double SleepDuration = MochaUtils.CalculateSleepDuration(SleepStart, SleepEnd).Round(1);
 

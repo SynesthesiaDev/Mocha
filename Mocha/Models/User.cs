@@ -5,7 +5,6 @@ using Codon.Binary;
 using Codon.Codec;
 using Codon.Optionals;
 using Mocha.Models.Migrations;
-using Mocha.Util;
 using Nocturne.Database.API;
 using Nocturne.Database.Migrations;
 
@@ -24,15 +23,14 @@ public record User(
     bool PrivacyEnabled
 )
 {
-    public static readonly IBinaryCodec<User> BINARY_CODEC = BinaryCodecs
-        .For<User>()
+    public static readonly IBinaryCodec<User> BINARY_CODEC = BinaryCodecs.For<User>()
         .Field(BinaryCodecs.GUID, c => c.Guid)
         .Field(BinaryCodecs.LONG, c => c.DiscordId)
         .Field(BinaryCodecs.STRING, c => c.Username)
         .Field(BinaryCodecs.STRING, c => c.DisplayName)
         .Field(BinaryCodecs.STRING, c => c.ProfileImageUrl)
         .Field(BinaryCodecs.BOOLEAN, c => c.IsAdmin)
-        .Field(ExtraCodecs.DATE_TIME_OFFSET_BINARY, c => c.LastLogin)
+        .Field(BinaryCodecs.DATE_TIME_OFFSET, c => c.LastLogin)
         .Field(Session.BINARY_CODEC.Optional(), c => Optional.Of<Session>(c.MobileLinkSession))
         .Field(Session.BINARY_CODEC.List(), c => c.Sessions)
         .Field(BinaryCodecs.BOOLEAN, c => c.PrivacyEnabled)
@@ -46,7 +44,7 @@ public record User(
         .Field("DisplayName", Codecs.STRING, c => c.DisplayName)
         .Field("ProfileImageUrl", Codecs.STRING, c => c.ProfileImageUrl)
         .Field("IsAdmin", Codecs.BOOLEAN, c => c.IsAdmin)
-        .Field("LastLogin", ExtraCodecs.DATE_TIME_OFFSET, c => c.LastLogin)
+        .Field("LastLogin", Codecs.DATE_TIME_OFFSET, c => c.LastLogin)
         .Field("MobileLinkSession", Session.CODEC.Optional(), c => Optional.Of<Session>(c.MobileLinkSession))
         .Field("Sessions", Session.CODEC.List(), c => c.Sessions)
         .Field("PrivacyEnabled", Codecs.BOOLEAN, c => c.PrivacyEnabled)

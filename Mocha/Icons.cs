@@ -36,6 +36,8 @@ public static class Icons
     public const string CALENDAR_CHECK = "calendar_check";
     public const string CALENDAR_DUE = "priority_high";
     public const string ARROW_BACK = "arrow_back";
+    public const string ARROW_UP = "arrow_upward";
+    public const string ARROW_DOWN = "arrow_downward";
     public const string ARROW_FORWARD = "arrow_forward";
     public const string HEART_RATE = "ecg_heart";
     public const string SPO2 = "spo2";
@@ -57,7 +59,6 @@ public static class Icons
     public const string VISIBILITY_OFF = "visibility_off";
     public const string PROJECTS = "folder";
     public const string WARNING = "warning";
-
 
     public static string GetHeartPtsIcon(int heartPts)
     {

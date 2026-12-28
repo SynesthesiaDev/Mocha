@@ -11,4 +11,13 @@ public static class DateTimeOffsetExtensions
         return DateOnly.FromDateTime(local.DateTime);
     }
 
+    public static (DateOnly Start, DateOnly End) GetWeekRange(int weeksAgo)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var thisMonday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        var start = thisMonday.AddDays(-7 * weeksAgo);
+
+        return (start, start.AddDays(7));
+    }
+
 }

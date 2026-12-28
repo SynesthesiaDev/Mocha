@@ -1,0 +1,58 @@
+@code {
+
+    [Parameter]
+    public string Icon { get; set; } = "favorite";
+
+    [Parameter]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public string Value { get; set; } = "";
+
+    [Parameter]
+    public double Relative { get; set; }
+
+    [Parameter]
+    public string Accent { get; set; } = "#BEE576";
+
+}
+
+<div class="stat-row text" style="--primary:@Accent">
+    <div class="stat-icon">
+        <Icon Type="@Icon"/>
+    </div>
+
+    <p class="text"><b>@Value</b> @Label</p>
+
+    @if (Relative > 0)
+    {
+        <p class="substat-pos">
+            <Icon Type="@Icons.ARROW_UP"/>
+            +@Relative%
+        </p>
+    }
+    else
+    {
+        <p class="substat-neg">
+            <Icon Type="@Icons.ARROW_DOWN"/>
+            @Relative%
+        </p>
+    }
+</div>
+
+
+<style>
+
+    .substat-pos {
+        color: #BEE576;
+    }
+
+    .substat-neg {
+        color: #F2A9A0;
+    }
+
+    .text {
+        font-size: 20px;
+    }
+
+</style>
