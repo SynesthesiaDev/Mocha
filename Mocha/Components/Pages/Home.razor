@@ -9,9 +9,34 @@
 
 @code
 {
+    private static readonly DayOfWeek[] show_recap_on = [DayOfWeek.Monday, DayOfWeek.Tuesday];
+
+    private ComputedWeeklySummary? weeklySummary;
+
     protected override void OnContextChanged()
     {
         StateHasChanged();
+
+        // Check if weekly summary exists and is valid for this week and can be show or if we need to generate new one
+        if (weeklySummary == null
+            && Context.Day!.Date == DateTimeOffset.Now.ToDateOnly()
+            && show_recap_on.Contains(Context.Day.Date.DayOfWeek))
+        {
+            var lastWeeklySummary = ComputedWeeklySummary.DATABASE_COLLECTION.FindOrNull(Context.User!.Guid);
+            var generateNew = lastWeeklySummary == null || lastWeeklySummary.Week != DateTimeOffset.Now.GetWeekOfYear();
+
+            if (generateNew)
+            {
+                weeklySummary = ComputedWeeklySummary.Compute(Context.User!, DateTimeOffset.Now);
+                ComputedWeeklySummary.DATABASE_COLLECTION.Insert(Context.User!.Guid, weeklySummary);
+            }
+            else if (lastWeeklySummary != null)
+            {
+                weeklySummary = lastWeeklySummary;
+            }
+
+            StateHasChanged();
+        }
     }
 
     public static string GetDayWithOrdinal(DateOnly date)
@@ -45,9 +70,9 @@
         @GetDayWithOrdinal(Context.Day.Date)
 
         <CurrentlyFocusingComponent/>
-        @if (Context.Day!.Date == DateTimeOffset.Now.ToDateOnly() && Context.Day.Date.DayOfWeek is DayOfWeek.Monday or DayOfWeek.Tuesday)
+        @if (weeklySummary != null)
         {
-            <WeeklyRecapCard Context="Context"/>
+            <WeeklyRecapCard Summary="weeklySummary"/>
         }
     }
 
@@ -59,6 +84,3 @@
 {
     <TaskContainer Filter="filter"/>
 }
-
-
-

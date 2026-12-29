@@ -1,84 +1,14 @@
 @using System.Globalization
 @using global::Mocha.Extensions
 @using global::Mocha.Models
-@using Synesthesia.Utils.Extensions
 
 @code {
 
     [Parameter]
-    public required MochaContext Context { get; set; }
+    public required ComputedWeeklySummary Summary { get; set; }
 
-    private long steps;
-    private long cardioPoints;
-    private double sleepAvg;
-    private long completedTasks;
 
-    private double stepsRelativePercentage;
-    private double cardioPointsRelativePercentage;
-    private double sleepAvgRelativePercentage;
-    private double completedTasksRelativePercentage;
 
-    protected override void OnParametersSet()
-    {
-        if (Context.Loaded)
-        {
-            Task.Run(() =>
-            {
-                steps = 0;
-                cardioPoints = 0;
-                sleepAvg = 0;
-
-                List<double> sleeps = [];
-                List<double> lastSleeps = [];
-
-                var lastWeek = DateTimeOffsetExtensions.GetWeekRange(1);
-                var lastLastWeek = DateTimeOffsetExtensions.GetWeekRange(2);
-                var days = Day.DATABASE_COLLECTION.FindAllWhere(d => d.User == Context.User!.Guid && d.Date >= lastWeek.Start && d.Date < lastWeek.End);
-                var previousDays = Day.DATABASE_COLLECTION.FindAllWhere(d => d.User == Context.User!.Guid && d.Date >= lastLastWeek.Start && d.Date < lastLastWeek.End);
-                var tasks = MochaTask.DATABASE_COLLECTION.FindAllWhere(t => t.OwningUserId == Context.User!.Guid && t.CompletedAt.HasValue && t.CompletedAt.Value.ToDateOnly() >= lastWeek.Start && t.CompletedAt.Value.ToDateOnly() < lastWeek.End);
-                var lastTasks = MochaTask.DATABASE_COLLECTION.FindAllWhere(t => t.OwningUserId == Context.User!.Guid && t.CompletedAt.HasValue && t.CompletedAt.Value.ToDateOnly() >= lastLastWeek.Start && t.CompletedAt.Value.ToDateOnly() < lastLastWeek.End);
-
-                completedTasks = tasks.Count();
-
-                long lastSteps = 0L;
-                long lastCardioPoints = 0L;
-
-                foreach (var day in days)
-                {
-                    var health = day.LatestHealthStatistics;
-                    steps += health.Steps;
-                    cardioPoints += health.CardioPoints;
-                    sleeps.Add(health.SleepDuration);
-                }
-
-                foreach (var day in previousDays)
-                {
-                    var health = day.LatestHealthStatistics;
-                    lastSteps += health.Steps;
-                    lastCardioPoints += health.CardioPoints;
-                    lastSleeps.Add(health.SleepDuration);
-                }
-
-                sleepAvg = sleeps.Average();
-                var lastSleepAvg = lastSleeps.Average();
-
-                cardioPointsRelativePercentage = percentChange(cardioPoints, lastCardioPoints).FloorToDecimalDigits(0);
-                stepsRelativePercentage = percentChange(steps, lastSteps).FloorToDecimalDigits(0);
-                sleepAvgRelativePercentage = percentChange(sleepAvg, lastSleepAvg).FloorToDecimalDigits(0);
-                completedTasksRelativePercentage = percentChange(completedTasks, lastTasks.Count()).FloorToDecimalDigits(0);
-            }).Then(StateHasChanged);
-        }
-
-        base.OnParametersSet();
-    }
-
-    private static double percentChange(double current, double previous)
-    {
-        if (previous == 0)
-            return 0.0;
-
-        return (current - previous) / Math.Abs(previous) * 100;
-    }
 
 }
 
@@ -91,32 +21,32 @@
             <RecapStat
                 Icon="@Icons.HEALTH_HEART_PTS_GOOD"
                 Label="Cardio Points"
-                Value="@cardioPoints.ToString("#,##0", CultureInfo.InvariantCulture)"
-                Relative="@cardioPointsRelativePercentage"
+                Value="@Summary.CardioPoints.ToString("#,##0", CultureInfo.InvariantCulture)"
+                Relative="@Summary.CardioRelative"
                 Accent="#F2A9A0"
             />
 
             <RecapStat
                 Icon="@Icons.HEALTH_STEPS"
                 Label="steps"
-                Value="@steps.ToString("#,##0", CultureInfo.InvariantCulture)"
-                Relative="@stepsRelativePercentage"
+                Value="@Summary.Steps.ToString("#,##0", CultureInfo.InvariantCulture)"
+                Relative="@Summary.StepsRelative"
                 Accent="#9BDB6B"
             />
 
             <RecapStat
                 Icon="@Icons.SLEEP"
                 Label="hours average"
-                Value="@sleepAvg.Round().ToString(CultureInfo.InvariantCulture)"
-                Relative="@sleepAvgRelativePercentage"
+                Value="@Summary.SleepAvg.Round(1).ToString(CultureInfo.InvariantCulture)"
+                Relative="@Summary.SleepAvgRelative"
                 Accent="#C9A9F5"
             />
 
             <RecapStat
                 Icon="@Icons.TASKS"
                 Label="completed tasks"
-                Value="@completedTasks.ToString("#,##0", CultureInfo.InvariantCulture)"
-                Relative="@completedTasksRelativePercentage"
+                Value="@Summary.TasksCompleted.ToString("#,##0", CultureInfo.InvariantCulture)"
+                Relative="@Summary.TasksCompletedRelative"
                 Accent="#9BCBF3"
             />
 

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 SynesthesiaDev <synesthesiadev@proton.me>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System.Globalization;
+
 namespace Mocha.Extensions;
 
 public static class DateTimeOffsetExtensions
@@ -20,4 +22,5 @@ public static class DateTimeOffsetExtensions
         return (start, start.AddDays(7));
     }
 
+    public static int GetWeekOfYear(this DateTimeOffset date) => CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(date.DateTime, CalendarWeekRule.FirstDay, DayOfWeek.Monday);
 }
